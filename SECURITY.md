@@ -10,7 +10,8 @@ optional real mode requires explicit preparation and per-call confirmation. Conf
 credentials are not authorization. Failure or timeout can still incur a provider fee.
 
 Do not commit API keys, real photographs, health backgrounds or individual reports.
-Only the explicitly generated screenshot under frontend/public/assets is distributed.
+The published images are the explicitly generated preview under frontend/public/assets
+and the workspace and synthetic fixture captures under docs/assets.
 Sessions expire in process memory; refreshing the browser or restarting the backend
 does not provide saved-session recovery. A request already received by a third party
 cannot be withdrawn by clearing the local UI.

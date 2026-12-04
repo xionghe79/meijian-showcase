@@ -28,3 +28,6 @@ tmp/
 frontend/test-results/
 frontend/playwright-report/
 !frontend/public/assets/demo-report.png
+!docs/assets/showcase-cover.png
+!docs/assets/showcase-evidence.png
+!docs/assets/showcase-questions.png

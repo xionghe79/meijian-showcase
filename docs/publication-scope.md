@@ -1,15 +1,17 @@
 # Public showcase scope and rights handling
 
 This is a separately edited snapshot of the Meijian development project, not a copy
-of its Git history. No remote, original credentials, original photos or private user
-reports are included. The original development repository remains unchanged.
+of its Git history. Original remote configuration, credentials, personal photos
+and private user reports are excluded. The original development repository
+remains unchanged.
 
 ## Included
 
 Project implementation, synthetic tests and schema examples, concise newly written
-documentation, program-drawn example images, and a newly authored demonstration
-knowledge package. Project-owned material is provided under the limited portfolio
-evaluation permission in the root LICENSE, not a broad open-source license.
+documentation, program-drawn examples, screenshots of the workspace and synthetic
+reports, and a newly authored demonstration knowledge package. Project-owned
+material is provided under the limited portfolio evaluation permission in the
+root LICENSE, not a broad open-source license.
 
 ## Excluded
 
@@ -39,7 +41,7 @@ cannot be reused to label a real analysis as synthetic.
 
 ## Approval boundary
 
-This directory is prepared for the owner's final inspection, not a completed
-GitHub publication. The owner may choose a different code license later after
-confirming ownership. Dependencies are separately licensed. No general permission
-to publish the excluded source material has been granted or fabricated.
+The public GitHub repository contains the curated portfolio snapshot. The owner
+may choose a different code license later after confirming ownership.
+Dependencies are separately licensed. No general permission to publish
+the excluded source material has been granted or fabricated.

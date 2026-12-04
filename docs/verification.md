@@ -1,5 +1,37 @@
 # Showcase verification
 
+## Current photo workspace
+
+The public commit [`f1ae9c3`](https://github.com/xionghe79/meijian-showcase/commit/f1ae9c3)
+was checked on 2026-12-04 from a clean Windows clone with Python 3.12 and Node.js 24.
+No provider configuration or personal photos were used.
+
+| Check | Observed result |
+| --- | --- |
+| `scripts/test-web.ps1` | 135 passed |
+| Document knowledge, vision validation, provider adapter and vision evaluation | 392 passed in a separate targeted run |
+| `npm test` | 10 Playwright cases passed. Includes the direct photo workspace, 390px layout, local preview and cleanup, mocked failure recovery, and mocked knowledge rendering. |
+| `npm run build` | TypeScript and Vite passed |
+| `scripts/check-public-snapshot.py` | Synthetic result and knowledge integrity passed, zero external model calls |
+| `test_report_qa_eval.py` fixed synthetic questions | 100/100 exact matches for expected intent, status and applicable target. The fixture labels 20 cases as holdouts, all of which matched. |
+
+To repeat the targeted backend run:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q tests/test_document_knowledge.py tests/test_vision_validation.py tests/test_vision_provider.py tests/test_vision_evaluation.py
+```
+
+The README cover uses the current photo workspace. The two report views were
+captured through the existing UI components with the local synthetic fixture.
+The capture used the fixture's P02 drawn image and exercised the real report
+question router. It made no upload, preparation or paid execution request.
+The public homepage opens the photo workspace.
+
+These checks cover software behavior on the public snapshot. Real visual
+accuracy, provider reliability and the full Tk suite were outside this rerun.
+
+## Initial portfolio snapshot
+
 Date: 2026-12-04. This is a separately edited portfolio snapshot from source commit
 9f781f6. No source history, private configuration, photos, restricted knowledge or
 derived retrieval corpus was copied. The original repository is not modified.

@@ -1,54 +1,43 @@
-# 美见 Meijian
+# 美见 · Meijian
 
-面向面部可见特征观察的AI应用：从不可信模型候选，到证据校验、报告、知识解释与报告追问。
+**面向面部可见特征的多模态 AI 工作台。** 两张照片经用户确认后送入视觉模型。系统校验候选结果，把部位、视角和图号绑定到报告，并支持围绕本次报告追问。
 
-**本地面部分析工作台。主界面直接选择照片并准备分析，不预载合成结果；真实分析需要自行配置兼容服务并逐次确认。**
+[产品预览](#产品预览) · [工程设计](#工程设计) · [复现与验证](#复现与验证) · [本地运行](#本地运行)
 
-## 先体验
+[![美见封面，右侧为当前本地照片工作台](docs/assets/showcase-cover.png)](#产品预览)
 
-支持Windows本机。需要Python 3.12+、Node.js和npm。以下命令在本仓库根目录执行：
+## 产品预览
 
-```powershell
-python --version
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
-.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
-Push-Location frontend
-npm ci
-Pop-Location
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
-```
+首页提供两张照片的本地预览、视角和镜像确认。准备分析与确认发送是两个独立步骤。
 
-显示`LOCAL_READY`后打开 **http://127.0.0.1:5273/**。后端仅监听`127.0.0.1:8870`。脚本拒绝占用端口，不结束其他进程；启动会打印本机进程PID。
+**从观察回到证据。** 示例报告给鼻梁候选观察标注了「凸形」，点击 **P02** 即可查看对应示意图。证据不足的部位显示「暂无法评估」。
 
-选择两张照片、核对主体和视角，再准备本次分析。发送前需核对照片、用途、服务与费用。主界面已移除交互原型与合成演示入口，旧的`?demo=1`地址也显示照片分析页面。
+[![观察报告中的鼻梁候选结果、P02 合成证据图和暂无法评估状态](docs/assets/showcase-evidence.png)](docs/assets/showcase-evidence.png)
 
-真实分析需要自行选择兼容服务并填写本地配置；本展示包未验证任何中转站的底层模型身份或留存政策。启动、选图预览和填写声明不会自动调用模型。后端合成接口与离线用例保留作工程验证，不代表真人识别效果。
+**问题与报告冲突时先澄清。** 用户问「凹形」，本次报告记录的是「凸形」。追问提示用户核对当前观察，并提供可选目标。
 
-本地文档知识扩展及公开包边界见[说明](docs/local-document-knowledge.md)。真实报告未配置获准本地知识包时仍显示解释暂缺；仓库不分发原始文档或其衍生知识。
+[![报告追问识别出凹形与凸形冲突，提示用户确认本次观察](docs/assets/showcase-questions.png)](docs/assets/showcase-questions.png)
 
-## 工程重点
+> 报告截图来自本地合成测试会话。观察为固定样例，证据图由程序绘制，采集过程未上传照片、未调用外部模型。当前首页进入照片工作台，合成报告可通过下方的离线验收核对。
 
-| 能力 | 实现要点 |
-|---|---|
-| 可信报告边界 | Pydantic严格结构与确定性规则验证模型候选，检查部位、视角、属性和证据引用；校验通过不等于图片事实正确 |
-| 报告与证据绑定 | 当前结果身份、观察ID、图号及源版本检查；未知左右不猜测；错误和无法评估分开 |
-| 可追溯知识 | 精确匹配获准组合，校验包/来源哈希与用途；未覆盖时保留原观察并显示暂缺 |
-| 有限多轮追问 | 规则意图路由、焦点和歧义澄清、证据动作、背景修订失效；不靠模型兜底产生新事实 |
-| 调用与生命周期 | 有界内存、单次发送确认、无自动付费重试、清空与旧响应失效；断网后只读查询原任务 |
+## 工程设计
 
-技术栈：React 19、TypeScript、Vite；Python、FastAPI、Pydantic、HTTPX、Pillow；pytest与Playwright。采用模块化单体，不为展示引入微服务、向量库或云部署。
+| 设计 | 实现与取舍 |
+| --- | --- |
+| **模型候选校验** | Pydantic 校验结构，确定性规则检查照片 ID、部位、视角、证据引用与结论状态。通过校验仅代表候选满足契约，图像事实仍需人工标注评测。 [视觉规则](src/meijian_v2/vision_validation.py#L378) |
+| **报告与证据绑定** | 查询证据时校验当前会话、报告、观察 ID 和图号。未返回候选、无法评估与执行失败各有独立状态。 [会话与证据接口](src/meijian_v2/local_live_api.py#L153) |
+| **有限报告追问与版本化知识** | 规则路由处理焦点、澄清和证据动作。已配置的本地知识按观察字段、视角和版本精确匹配，缺少获准内容时保留原观察并显示解释暂缺。 [问答实现](src/meijian_v2/report_qa.py) · [本地知识](docs/local-document-knowledge.md) |
+| **调用确认与生命周期** | 用户确认后发起一次调用。断网后可查询原任务。清空会话后，迟到的响应无法恢复旧报告。 [执行代码](src/meijian_v2/local_live_api.py#L107) · [竞态测试](tests/test_live_web_race.py) |
 
-## 演示范围与原工程的区别
+**技术栈** · React 19、TypeScript、Vite、FastAPI、Pydantic、HTTPX、Pillow、pytest、Playwright。前后端在本机运行，后端采用模块化单体。
 
-- 保留v28视觉契约及34个运行region的实现代码。这不是37项全部属性已完成或真人识别准确率声明。
-- 后端合成测试接口预置3个部位状态，其中2条合成观察；不对示意图执行视觉推理。视觉校验另有合成候选与MockTransport回归。
-- 公开知识包是**新写的3种B07轮廓标签解释和3条合成工作流文案**。它没有复制原工程受限的72条解释、原始Word、机构资料或BM25语料。
-- 个性化演示只展示“本人目标与明确回答如何影响内容”，没有实际医疗成因知识、护理处方、项目推荐或专业签审。
-- 演示知识只用于服务端创建的演示会话；可选真实分析入口不会拿这些合成文案解释真人结果，未包含的知识保持暂缺。
-- 原开发仓库和83次历史保留在本地；此目录是经筛选的展示快照，不冒充完整开发历史。源快照标识见[provenance](docs/snapshot-provenance.json)。
+[架构与数据流](docs/architecture.md) · [视觉契约](docs/vision-contract-v1.md) · [工程取舍案例](docs/engineering-cases.md)
 
-## 验证
+## 复现与验证
+
+在干净的 Windows 副本复跑公开提交 [`f1ae9c3`](https://github.com/xionghe79/meijian-showcase/commit/f1ae9c3)，**135 项 Web 后端验收、392 项专项测试、10 项 Playwright 浏览器用例通过**，前端构建和公开快照检查通过。另有 100 个固定合成问答，用于核对意图、状态和适用目标。
+
+以下验证使用合成数据或 Mock。它们覆盖工程行为。真实视觉识别、第三方服务可靠性和医学有效性尚未通过这些测试评估。参见[验证环境、命令和已知限制](docs/verification.md)。先在干净的公开仓库克隆中完成下方依赖安装，再执行这些验证命令。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-web.ps1
@@ -60,20 +49,26 @@ npm run build
 Pop-Location
 ```
 
-当前具体结果、验证环境和未覆盖项记录在[交付验证](docs/verification.md)。当前浏览器回归覆盖照片入口、窄屏布局、本地预览、清空及 Mock 拦截的准备失败恢复，不发送真人照片。测试数量不是临床或视觉准确率。
+## 本地运行
 
-以上脚本验收Web相关接口、规则和合成流程。源码中的Tk实验、标注及Windows专用工具保留用于工程阅读；完整测试命令是`.\.venv\Scripts\python.exe -B -m pytest -p no:cacheprovider -q`。本机完整批次仍出现过2项Tk资源初始化错误，单独重跑通过，不能据此声称整组稳定或全量无错误。Web演示不创建Tk窗口。当前不承诺Linux/macOS、生产环境或硬件无关复现。
+支持 Windows 本机，需要 Python 3.12+、Node.js 和 npm。下面用 Python 3.12 演示，在仓库根目录执行。
 
-## 阅读路径
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.lock
+.\.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .
+Push-Location frontend
+npm ci
+Pop-Location
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
+```
 
-- [架构与数据流](docs/architecture.md)
-- [关键技术设计与取舍](docs/engineering-cases.md)
-- [公开范围与许可处理](docs/publication-scope.md)
-- [合成知识原文](docs/demo-knowledge.md)
-- [安全与隐私边界](SECURITY.md)
+看到 `LOCAL_READY` 后打开 [127.0.0.1:5273](http://127.0.0.1:5273/)。后端监听 `127.0.0.1:8870`。启动脚本发现端口占用时会退出并保留原进程。浏览器回归和离线验收无需配置模型服务。
 
-项目使用AI辅助设计、实现、回归及复核。源代码、设计记录与可执行用例用于帮助读者核对工程取舍；不据此宣称所有代码均为本人独立手写或经医学专家审核。
+真实分析需要根据 [`.env.example`](.env.example) 自行配置兼容服务，并逐次确认发送对象、用途和费用风险。浏览器选择照片时仅预览。照片会在用户确认后发送到配置的服务，服务身份和留存政策需自行核实。
 
-## 权利与限制
+## 公开范围与许可
 
-这是公开展示、保留权利的作品，不声明为MIT/Apache等OSI开源项目；允许本机下载运行以评估作品，具体见[LICENSE](LICENSE)。第三方依赖保留各自许可，见[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)。源码仓库为 https://github.com/xionghe79/meijian-showcase ，上文127.0.0.1地址仅用于本机运行。
+这是公开的作品集快照。仓库保留 v28 视觉契约和 34 个运行部位的实现，以及用于离线验证的合成知识。真实照片、个人报告、原始文档和受限知识均保留在本地。真实报告缺少获准知识包时显示解释暂缺。参见[公开范围](docs/publication-scope.md)、[合成知识](docs/demo-knowledge.md)和[来源记录](docs/snapshot-provenance.json)。
+
+项目使用 AI 辅助设计、实现、回归及复核。观察报告用于了解可见特征，不作医学诊断。公开源码适用[作品集评估许可](LICENSE)，第三方依赖遵循[各自许可](THIRD_PARTY_NOTICES.md)。 [安全与隐私边界](SECURITY.md)
