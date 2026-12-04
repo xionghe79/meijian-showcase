@@ -189,6 +189,9 @@ def _retrieve(report, schema_version, observation_id, *, release_version=None, a
         evidence=[asdict(e) for e in observation.evidence],
         uncertainty_codes=list(observation.uncertainty_codes), limitations=list(region.limitations),
         notice=report.notice, knowledge=[])
+    if not allow_demo:
+        from .document_knowledge import enrich
+        return enrich(output, schema_version, observation, release_version)
     try:
         version, mapping, entries, sources, explanations = _load(release_version, schema_version)
         _require(allow_demo is True, 'demo_package_not_applicable')

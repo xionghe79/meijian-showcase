@@ -25,6 +25,15 @@ type Explanation = ExplainedObservation & {
   uncertainty_codes: string[];
   limitations: string[];
   knowledge: Knowledge[];
+  general_guidance?: {
+    factors: string;
+    improvement: string;
+    personal_cause_confirmed: false;
+    source_title: string;
+    source_sha256: string;
+    review_status: string;
+    boundary: string;
+  };
   plain_language?: {
     explanation_id: string;
     revision: number;
@@ -92,6 +101,12 @@ function matches(value: unknown, observation: ExplainedObservation, requestId: s
   if (typeof value.notice !== "string" || !strings(value.uncertainty_codes) || !strings(value.limitations) ||
     !(value.release_version === null || typeof value.release_version === "string") || !Array.isArray(value.knowledge)) return false;
   if (value.status === "unavailable") return value.knowledge.length === 0;
+  if ('general_guidance' in value) {
+    const guidance = value.general_guidance;
+    if (!record(guidance) || guidance.personal_cause_confirmed !== false ||
+      !['factors','improvement','source_title','source_sha256','review_status','boundary'].every(key =>
+        typeof guidance[key] === 'string' && guidance[key].length > 0 && guidance[key].length <= 2000)) return false;
+  }
   return validPlainLanguage(value) && typeof value.release_version === "string" && value.knowledge.length === 2 &&
     new Set(value.knowledge.map(item => record(item) ? item.role : null)).size === 2 &&
     value.knowledge.every(item => record(item) && ["position", "term"].includes(String(item.role)) &&
@@ -152,10 +167,14 @@ export default function ObservationExplanation({ session, requestId, observation
       {state === "error" && <p>解释暂缺。本地解释暂时无法读取，可稍后重新读取。原观察保持不变。</p>}
       {data?.status === "unavailable" && <p>解释暂缺。当前观察尚无可用的获准解释，原观察保持不变。</p>}
       {data?.status === "matched" && <>
-        <p>以下仅解释本次候选观察的项目用语。</p>
+        <p>{data.general_guidance ? '以下是与本次候选观察对应的一般资料，不是个人病因判断或治疗方案。' : '以下仅解释本次候选观察的项目用语。'}</p>
         {data.plain_language ? <>
           <h5>什么意思</h5>
           <p>{data.plain_language.meaning}</p>
+          {data.general_guidance && <>
+            <h5>可能涉及哪些因素</h5><p>{data.general_guidance.factors}</p>
+            <h5>可以怎样进一步改善或了解</h5><p>{data.general_guidance.improvement}</p>
+          </>}
           <h5>依据哪里</h5>
           <p>本次候选观察引用了以下照片，视角按原报告记录显示。</p>
           <ul>{data.evidence.map(entry => <li key={entry.photo_id}>
@@ -169,11 +188,12 @@ export default function ObservationExplanation({ session, requestId, observation
         </div>)}</dl>}
         <details><summary>知识版本与出处</summary>
           <p>知识版本：{data.release_version}</p>
+          {data.general_guidance && <><p>来源：{data.general_guidance.source_title}</p><p>核查方式：AI编辑核查；仅限本地使用</p></>}
           {data.plain_language && <p>解释文案：{data.plain_language.explanation_id} · 修订 {data.plain_language.revision}</p>}
           {data.knowledge.map(item => <div key={item.knowledge_id}>
             <p>{item.knowledge_id} · 修订 {item.revision}</p>
             <ul>{item.citations.map((citation, index) => <li key={index}>
-              {citation.source_id === "PROJ-B1-001" ? "美见项目词表" : citation.source_id === "PROJ-B1-002" ? "美见视觉契约" : "知识来源"}
+              {citation.source_id === "PROJ-B1-001" ? "美见项目词表" : citation.source_id === "PROJ-B1-002" ? "美见视觉契约" : citation.source_id === "DOC33-LOCAL" ? "面部缺陷清单补充文档" : "知识来源"}
               {" · "}{citation.locator}
             </li>)}</ul>
           </div>)}

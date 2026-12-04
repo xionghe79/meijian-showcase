@@ -90,3 +90,31 @@ def test_live_http_v28_with_mock_transport(monkeypatch, invalid):
                 await client.delete(path, headers=headers)
             assert (await client.get(path + '/report', headers=headers)).status_code == 404
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(('error', 'expected'), [
+    (provider.ProviderError('MODEL_NOT_CONFIGURED'), 'MODEL_NOT_CONFIGURED'),
+    (provider.ProviderError('MODEL_CONFIG_INVALID'), 'LIVE_PREPARATION_FAILED'),
+    (RuntimeError('synthetic-private-detail'), 'LIVE_PREPARATION_FAILED'),
+])
+def test_prepare_configuration_failure_is_safe(monkeypatch, error, expected):
+    def unavailable():
+        raise error
+    monkeypatch.setattr(live, 'load_local_config', unavailable)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url='http://127.0.0.1:8870') as client:
+            session = (await client.post('/api/v1/live/sessions')).json()
+            path = '/api/v1/live/sessions/' + session['id']
+            headers = {'Authorization': 'Bearer ' + session['token']}
+            try:
+                for slot in (0, 1):
+                    assert (await client.put(path + f'/photos/{slot}', headers=headers, content=cartoon())).status_code == 200
+                body = dict(views=['front', 'left_profile'], mirrors=['unknown', 'unknown'],
+                    declarations=dict(processing_consent=True, transfer_consent=True, adult_confirmed=True,
+                        same_person_same_session=True, photo_source='self'))
+                result = await client.post(path + '/prepare', headers=headers, json=body)
+                assert result.status_code == 422
+                assert result.json() == {'detail': expected}
+            finally:
+                await client.delete(path, headers=headers)
+    asyncio.run(run())

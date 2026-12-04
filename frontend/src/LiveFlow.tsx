@@ -47,6 +47,25 @@ const viewLabels = [
   "右近90°侧面",
 ];
 
+const requestErrors: Record<string, string> = {
+  MODEL_NOT_CONFIGURED: '尚未配置模型服务',
+  LIVE_SESSION_BUSY: '已有分析会话占用，请在原页面清空照片；若原页面已关闭，可等待会话过期或重启本地后端。',
+  LOCAL_SESSION_LIMIT: '当前打开的会话过多，请清空其他页面的照片后再试。',
+  LIVE_PREPARATION_FAILED: '分析准备未成功，请检查照片和模型服务配置后再试。',
+  SESSION_NOT_FOUND: '本次会话已过期或服务已重启，请重新准备分析。',
+  SESSION_FORBIDDEN: '无法访问本次会话，请重新准备分析。',
+  SESSION_MODE_MISMATCH: '本次会话类型不匹配，请重新准备分析。',
+  EXECUTION_RUNNING: '本次任务仍在处理中，请等待当前任务结束。',
+  TWO_PHOTOS_REQUIRED: '请先选择两张照片。',
+  UPLOAD_BUSY: '照片正在上传，请稍后再试。',
+  PHOTO_TOO_LARGE: '照片文件过大，请选择 8 MiB 以内的照片。',
+  PHOTO_FORMAT_OR_PIXEL_LIMIT: '照片格式或像素超出限制，请更换 JPEG 或 PNG 照片。',
+  PHOTO_INVALID: '无法读取这张照片，请更换有效的 JPEG 或 PNG 图片。',
+  STALE_REVISION: '照片或声明已发生变化，请重新准备分析。',
+  MODEL_CONFIG_INVALID: '模型服务配置无效，请检查本地配置。',
+};
+const localRequestFailed = '本地请求未成功，请重新核对当前会话或本地服务。';
+
 export default function LiveFlow({ files, demo = false }: { files: (File | undefined)[]; demo?: boolean }) {
   const owner = useRef<Session | null>(null);
   const generation = useRef(0);
@@ -70,6 +89,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
   const imageRef = useRef<string | null>(null);
   const evidenceGeneration = useRef(0);
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState<'report'|'advice'|'questions'>('report');
   const [backgroundRevision, setBackgroundRevision] = useState(0);
   const [backgroundDirty, setBackgroundDirty] = useState(false);
   const [refreshRequired, setRefreshRequired] = useState(false);
@@ -97,12 +117,11 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
           ...(session ? { Authorization: "Bearer " + session.token } : {}),
         },
       },
-    );
+    ).catch(() => { throw new Error('无法连接本地服务，请确认后端已启动后再试。'); });
     if (!response.ok) {
-      const body = await response.json();
-      throw new Error(
-        typeof body.detail === "string" ? body.detail : "LOCAL_REQUEST_FAILED",
-      );
+      const body = await response.json().catch(() => null);
+      const code = typeof body?.detail === 'string' ? body.detail : '';
+      throw new Error(requestErrors[code] ?? localRequestFailed);
     }
     return response;
   }
@@ -112,6 +131,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
     setCanRecover(false);
     setApproved(false);
     setReport(null);
+    setTab('report');
     setBackgroundDirty(false);
     setRefreshRequired(false);
     clearImage();
@@ -146,7 +166,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
       if (previous)
         await request("", previous, { method: "DELETE" }).catch(() => {});
       session = await (await request("", null, { method: "POST" })).json();
-      if (!session) throw new Error("SESSION_CREATE_FAILED");
+      if (!session) throw new Error("本次会话创建未成功，请稍后再试。");
       if (version !== generation.current) {
         await request("", session, { method: "DELETE" });
         return;
@@ -183,7 +203,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
         void request("", session, { method: "DELETE" }).catch(() => {});
       if (version === generation.current)
         setMessage(
-          error instanceof Error ? error.message : "LOCAL_REQUEST_FAILED",
+          error instanceof Error ? error.message : localRequestFailed,
         );
     } finally {
       if (version === generation.current) setBusy(false);
@@ -192,6 +212,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
   async function loadDemo() {
     const version = generation.current;
     setBusy(true); setReport(null); clearImage();
+    setTab('report');
     setBackgroundDirty(false); setRefreshRequired(false);
     let session: Session | null = null;
     try {
@@ -243,7 +264,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
     } catch (error) {
       if (version === generation.current) {
         setMessage(
-          (error instanceof Error ? error.message : "LOCAL_REQUEST_FAILED") +
+          (error instanceof Error ? error.message : localRequestFailed) +
             "。发送结果不确定时请先查询原任务，避免重复发送。",
         );
         setConfirmation(null);
@@ -327,15 +348,21 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
     }
   }
   const region = report?.report.regions.find((item) => item.code === selected);
+  const stateLabel = (state: string) => ({partial:'局部可评估',assessable:'可评估',unassessable:'暂无法评估'}[state] ?? state);
+  const tabs = [{id:'report',label:'观察报告'},{id:'advice',label:'解读与建议'},{id:'questions',label:'报告追问'}] as const;
   return (
-    <section className="mock-flow" aria-label="v28 真实分析">
-      <h2>{demo ? '完整离线报告演示' : 'v28 · 三十四部位真实分析'}</h2>
+    <section className={`mock-flow analysis-flow ${demo ? 'is-demo' : ''}`} aria-label={demo ? '合成报告工作台' : 'v28 真实分析'}>
+      <div className="analysis-heading"><div><span className="section-kicker">{demo ? 'EXPLORE A SAMPLE' : '照片信息'}</span>
+      <h2>{demo ? (report ? '本次观察报告' : '先体验一份报告') : '准备本次分析'}</h2></div>
       {demo && <>
-        <p>全部为合成演示，不分析真人照片，不调用外部模型。</p>
+        <div className="analysis-actions">
         <button disabled={busy} onClick={()=>void loadDemo()}>载入完整合成演示</button>
         <button disabled={busy} onClick={()=>void clearDemo()}>清空演示</button>
+        </div>
       </>}
-      <div hidden={demo}>
+      </div>
+      {demo && <p className="sample-note">全部为合成演示，不分析真人照片，不调用外部模型。</p>}
+      <div className="analysis-form" hidden={demo}>
       <label>
         照片主体
         <select
@@ -347,7 +374,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
           <option value="authorized_subject">已授权他人</option>
         </select>
       </label>
-      <label>
+      <label className="subject-confirmation">
         <input
           type="checkbox"
           checked={subject}
@@ -357,7 +384,7 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
         确认已成年，两张照片为同一人同次拍摄。
       </label>
       {[0, 1].map((slot) => (
-        <div key={slot}>
+        <div className="photo-metadata" key={slot}>
           P0{slot + 1}{" "}
           <select
             aria-label={`P0${slot + 1} 视角`}
@@ -403,23 +430,12 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
       </button>
       {confirmation && (
         <>
-          <dl>
-            {[
-              "model",
-              "endpoint",
-              "protocol",
-              "photo_count",
-              "purpose",
-              "max_output_tokens",
-              "timeout_seconds",
-              "fee_notice",
-            ].map((key) => (
-              <div key={key}>
-                <dt>{key}</dt>
-                <dd>{confirmation[key]}</dd>
-              </div>
-            ))}
-          </dl>
+          <p className="send-notice">本次将两张照片发送至已配置服务，用于面部观察分析。失败也可能收费，第三方可能留存、训练或转交照片。</p>
+          <details className="send-service">
+            <summary>查看接收服务</summary>
+            <p>接收地址：{confirmation.endpoint}</p>
+            <p>请求模型：{confirmation.model}</p>
+          </details>
           <label>
             <input
               type="checkbox"
@@ -435,38 +451,40 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
         </>
       )}
       </div>
-      <p role="status">{message}</p>
+      {(!demo || busy || message.includes('暂不可用')) && <p role="status">{message}</p>}
       {canRecover && <button disabled={busy} onClick={()=>void recover()}>查询原任务（不重新发送）</button>}
       {report && (
         <>
-          <h3>整体小结</h3>
-          <p className="live-overview">{report.report.error_code ? report.report.overview
-            : `本次报告列出 ${report.report.regions.length} 个部位。请结合候选观察、证据与局限阅读；未返回候选不代表正常。`}</p>
-          {!report.report.error_code && <details><summary>展开整体小结</summary>
-            <p className="live-overview">{report.report.overview}</p>
-          </details>}
-          <p>{report.report.notice}</p>
-          <p>
-            真实调用标记 {String(report.report.remote_api_called)} · 错误码{" "}
-            {report.report.error_code ?? "无"} · 阶段{" "}
-            {report.failure_phase ?? "无"}
-          </p>
+          <section className="report-summary" aria-label="报告概况"><div><h3>整体小结</h3>
+            <p>{report.report.error_code ? report.report.overview : '先看本次观察，再结合证据与局限理解。未返回候选不代表正常。'}</p></div>
+            <div className="summary-metrics"><div><strong>{report.report.regions.length}</strong><span>报告部位</span></div>
+              <div><strong>{report.report.regions.reduce((n,r)=>n+r.observations.length,0)}</strong><span>候选观察</span></div>
+              <div><strong>{new Set(report.report.regions.flatMap(r=>r.observations.flatMap(o=>o.evidence.map(e=>e.photo_id)))).size}</strong><span>引用图号</span></div></div>
+          </section>
           {!report.report.error_code && (
             <>
+            <div className="report-tabs" role="tablist" aria-label="报告视图">{tabs.map((item,index)=><button key={item.id}
+              id={'tab-'+item.id} role="tab" aria-selected={tab===item.id} aria-controls={'panel-'+item.id}
+              onClick={()=>setTab(item.id)} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+                e.preventDefault();const next=tabs[(index+(e.key==='ArrowRight'?1:2))%3];setTab(next.id);
+                document.getElementById('tab-'+next.id)?.focus();}}}>{item.label}</button>)}</div>
+            <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions" hidden={tab!=='questions'}>
             {owner.current && <ReportQuestions key={report.report.request_id} session={owner.current} requestId={report.report.request_id}
               backgroundRevision={backgroundRevision} backgroundDirty={backgroundDirty} onRefreshRequired={setRefreshRequired}
-              onEvidence={(code,observation,photo)=>{setSelected(code);void evidence(code,observation,photo);}}
-              onRegion={code=>{setSelected(code);clearImage();}}
-              onBackground={()=>{const details=background.current?.querySelector('details.advice-background');if(details instanceof HTMLDetailsElement){details.open=true;details.scrollIntoView({block:'center'});}}}
+              onEvidence={(code,observation,photo)=>{setTab('report');setSelected(code);void evidence(code,observation,photo);}}
+              onRegion={code=>{setTab('report');setSelected(code);clearImage();}}
+              onBackground={()=>{setTab('advice');const details=background.current?.querySelector('details.advice-background');if(details instanceof HTMLDetailsElement){details.open=true;requestAnimationFrame(()=>details.scrollIntoView({block:'center'}));}}}
               onFullReport={()=>{if(fullReport.current){fullReport.current.open=true;fullReport.current.scrollIntoView({block:'center'});}}}/>}
-            <div ref={background}>
+            </div>
+            <div ref={background} id="panel-advice" role="tabpanel" aria-labelledby="tab-advice" hidden={tab!=='advice'}>
             {owner.current && report.report.regions.some(r=>r.observations.some(o=>o.region_code==='NASOLABIAL_FOLD' && o.subregion==='nasolabial_fold_segment' && o.feature==='crease' && o.appearance==='visible'))
               ? <AdviceReport key={report.report.request_id} session={owner.current!} requestId={report.report.request_id}
-                  observations={report.report.regions.flatMap(r=>r.observations)} personalAdviceRequiresRefresh={refreshRequired} onBackgroundDirty={setBackgroundDirty} onBackgroundChanged={()=>setBackgroundRevision(v=>v+1)} onEvidence={(code,observation,photo)=>{setSelected(code);void evidence(code,observation,photo);}}/>
+                  observations={report.report.regions.flatMap(r=>r.observations)} personalAdviceRequiresRefresh={refreshRequired} onBackgroundDirty={setBackgroundDirty} onBackgroundChanged={()=>setBackgroundRevision(v=>v+1)} onEvidence={(code,observation,photo)=>{setTab('report');setSelected(code);void evidence(code,observation,photo);}}/>
               : <p>本次没有符合新增整合范围的鼻唇沟观察；请继续查看各部位原观察，无法确认不代表正常。</p>}
             </div>
-            <div className="live-result">
+            <div id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden={tab!=='report'}><div className="live-result">
               <aside>
+                <h3>部位导航</h3>
                 <input
                   aria-label="搜索真实部位"
                   value={search}
@@ -478,21 +496,25 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
                   .map((item) => (
                     <button
                       key={item.code}
+                      aria-current={selected===item.code ? 'true' : undefined}
                       onClick={() => {
                         setSelected(item.code);
                         clearImage();
                       }}
                     >
-                      {item.title} · {item.assessment}
+                      <span>{item.title}</span><small className={'region-status status-'+item.assessment}>{stateLabel(item.assessment)}</small>
                     </button>
                   ))}
               </aside>
               <article>
                 <h2>{region?.title}</h2>
-                <p>{region?.text}</p>
+                <p className="region-description">{region?.observations.length ? '以下内容属于本次候选观察，可按图号查看依据。' : region?.text}</p>
+                {!!region?.observations.length && <details className="region-scope">
+                  <summary>评估范围与补拍说明</summary><p>{region.text}</p>
+                </details>}
                 {region?.observations.map((item) => (
                   <section key={item.observation_id}>
-                    <p>{item.text}</p>
+                    <p className="observation-text">{item.text}</p>
                     {item.evidence.map((entry) => (
                       <button
                         key={entry.photo_id}
@@ -514,12 +536,16 @@ export default function LiveFlow({ files, demo = false }: { files: (File | undef
                   </section>
                 ))}
                 {image && <img src={image} alt="本次观察的获准证据图" />}
+                {!image && <div className="evidence-placeholder"><span aria-hidden="true">◈</span><strong>让每条观察都有据可查</strong><p>点击图号查看本条观察的获准证据。</p></div>}
               </article>
+            </div>
             </div>
             </>
           )}
-          <details ref={fullReport}>
+          <details ref={fullReport} className="technical-details">
             <summary>完整报告、补拍和版本</summary>
+            <p>{report.report.notice}</p>
+            <p>真实调用标记 {String(report.report.remote_api_called)} · 错误码 {report.report.error_code ?? '无'} · 阶段 {report.failure_phase ?? '无'}</p>
             <pre>{report.report.full_text}</pre>
             <pre>{JSON.stringify(report.provenance, null, 2)}</pre>
             <pre>{JSON.stringify(report.diagnostic, null, 2)}</pre>

@@ -132,11 +132,12 @@ export default function ReportQuestions(props:Props) {
   const regions=context?.regions??[];
   return <section className="report-questions" aria-label="问这份报告">
     <h2>问这份报告</h2>
-    <p>问题仅在本次本机内存处理，不外传、不自动保存为背景。最多20轮；本入口不调用远程模型，不产生新增模型费用。</p>
-    <p>回答基于上次核验，重新读取后更新。规则覆盖有限，无法识别时会请你选择。</p>
-    <p role="status">{message}</p>
+    <p className="panel-intro">围绕本次报告继续了解，回答不会改写原观察。</p>
+    {message!==context?.notice && <p role="status">{message}</p>}
     {backgroundDirty && <p role="alert">背景已编辑但尚未保存，旧追问已隐藏。请先保存背景，或选择“仅看本次观察／重新生成”撤回背景后继续提问。</p>}
     {context?.personal_advice_requires_refresh && <p role="alert">请重新核对可选背景；旧本人建议暂时隐藏，原视觉观察保持不变。</p>}
+    <details className="qa-tools"><summary>选择部位与对话设置</summary>
+    <p className="panel-intro">问题只在本机内存处理，不外传、不自动保存为背景；最多20轮，无新增模型调用。回答基于上次核验，无法识别时会请你选择。</p>
     <div className="qa-controls">
       <label>追问部位<select aria-label="追问部位" disabled={!context || busy} value={focus?.region_code??''}
         onChange={e=>setFocus(e.target.value?{region_code:e.target.value}:null)}>
@@ -151,7 +152,7 @@ export default function ReportQuestions(props:Props) {
       <button disabled={busy} onClick={()=>void reset()}>清空追问与焦点</button>
       <button disabled={busy} onClick={()=>void recheck()}>重新读取追问上下文</button>
     </div>
-    <div className="qa-history" aria-live="polite">{history.map(({question:asked,answer},index)=><article key={answer.turn_id}>
+    </details><div className="qa-history" aria-live="polite">{history.map(({question:asked,answer},index)=><article key={answer.turn_id}>
       <h3>第{index+1}轮</h3><p className="qa-question">{asked}</p>
       {answer.paragraphs.map((p,i)=><p key={i}>{p}</p>)}
       {answer.missing_information.map((p,i)=><p key={i}>{p}</p>)}

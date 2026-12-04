@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from . import local_mock_api as memory
 from .paired_report_session import _GuiPairedReportSession
 from .vision_contract import Declarations, View, Mirror
-from .vision_provider import load_local_config
+from .vision_provider import load_local_config, ProviderError
 from .structured_report import StructuredReportError
 from .advice_context import ContextInput
 from . import advice_report as advice
@@ -89,6 +89,9 @@ def prepare(session_id: str, body: Preparation, request: Request):
             core = _GuiPairedReportSession(None, raw_images=[value['photos'][i] for i in (0, 1)],
                 declarations=body.declarations, views=body.views, mirrors=body.mirrors,
                 config=config, inner_c=True)
+        except ProviderError as error:
+            code = 'MODEL_NOT_CONFIGURED' if str(error) == 'MODEL_NOT_CONFIGURED' else 'LIVE_PREPARATION_FAILED'
+            memory.fail(422, code)
         except Exception:
             memory.fail(422, 'LIVE_PREPARATION_FAILED')
         value.update(core=core, state='ready', challenge=core.challenge)

@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("live mode hides mock data and can recover from preparation failure", async ({
+for (const [code, message] of [
+  ['MODEL_NOT_CONFIGURED', '尚未配置模型服务'],
+  ['LIVE_SESSION_BUSY', '已有分析会话占用，请在原页面清空照片；若原页面已关闭，可等待会话过期或重启本地后端。'],
+  ['UNEXPECTED_PRIVATE_DETAIL', '本地请求未成功，请重新核对当前会话或本地服务。'],
+]) {
+test(`preparation failure is Chinese and recoverable: ${code}`, async ({
   page,
 }) => {
   let serial = 0;
@@ -17,7 +22,7 @@ test("live mode hides mock data and can recover from preparation failure", async
       status = preparationCount === 1 ? 422 : 200;
       json =
         status === 422
-          ? { detail: "LIVE_PREPARATION_FAILED" }
+          ? { detail: code }
           : {
               revision: 2,
               challenge: "synthetic-challenge",
@@ -28,7 +33,6 @@ test("live mode hides mock data and can recover from preparation failure", async
     await route.fulfill({ status, json });
   });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "接口模式" }).selectOption("live");
   await expect(
     page.getByRole("heading", { name: "部分观察可供查看" }),
   ).toBeHidden();
@@ -48,15 +52,21 @@ test("live mode hides mock data and can recover from preparation failure", async
   await page.getByRole("checkbox", { name: /确认已成年/ }).check();
   await page.getByRole("button", { name: "准备真实分析" }).click();
   await expect(
-    page.getByRole("status").getByText("LIVE_PREPARATION_FAILED"),
+    page.getByRole("status").getByText(message, {exact:true}),
   ).toBeVisible();
   await page.getByRole("button", { name: "准备真实分析" }).click();
   await expect(
     page.getByRole("button", { name: "确认本次真实发送" }),
   ).toBeDisabled();
+  await expect(page.locator('.analysis-form dl')).toHaveCount(0);
+  await expect(page.getByText('请求模型：synthetic-provider')).toBeHidden();
+  await page.getByText('查看接收服务', { exact: true }).click();
+  await expect(page.getByText('请求模型：synthetic-provider')).toBeVisible();
   expect(preparationCount).toBe(2);
   await page.getByLabel("P01 视角").selectOption("front");
   await expect(
     page.getByRole("button", { name: "确认本次真实发送" }),
   ).toHaveCount(0);
 });
+
+}

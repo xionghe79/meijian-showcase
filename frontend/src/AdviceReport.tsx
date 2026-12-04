@@ -128,7 +128,7 @@ export default function AdviceReport({session,requestId,observations,onEvidence,
   },[session.id,session.token,requestId]);
   return <section className="advice-report" aria-label="整合报告">
     <h2>本次整合报告</h2>
-    <p>目前仅为鼻唇沟提供新增因素与基础建议；其他部位仍可查看原观察和证据。</p>
+    <p className="panel-intro">按本次观察与已提供的背景组织内容，未覆盖的解释保持暂缺。</p>
     <p role="status">{message}</p>
     {result && <>
       {result.sections.filter((_,index)=>!personalAdviceRequiresRefresh || index!==2).map((section,index)=><section key={index}>
