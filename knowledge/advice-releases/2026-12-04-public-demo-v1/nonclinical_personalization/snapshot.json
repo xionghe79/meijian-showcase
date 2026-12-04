@@ -1,0 +1,118 @@
+{
+  "package_format": "meijian.advice-knowledge.v1",
+  "release_version": "2026-12-04-public-demo-v1",
+  "entries": [
+    {
+      "knowledge_id": "DEMO-CARE",
+      "revision": "1",
+      "target": [
+        "NASOLABIAL_FOLD",
+        "nasolabial_fold_segment",
+        "crease",
+        "visible"
+      ],
+      "purpose": "nonclinical_personalization",
+      "knowledge_type": "basic_care",
+      "claim_scope": "general_only",
+      "text": "合成演示：你选择了基础护理目标，这里演示如何按目标组织行动提示。可先记录想了解的部位；本包没有实际护理处方，也不承诺外观改善。",
+      "population": [
+        "adult"
+      ],
+      "jurisdiction": [
+        "CN"
+      ],
+      "required_conditions": [
+        "view:front",
+        "answer:goal:reported_positive:basic_care"
+      ],
+      "exclusions": [
+        "none_declared"
+      ],
+      "limitations": [
+        "Original synthetic workflow text; not medical advice or an approved private knowledge release."
+      ],
+      "source": {
+        "source_id": "ORIGINAL-DEMO",
+        "title": "Original synthetic workflow examples",
+        "url": "project://docs/demo-knowledge.md",
+        "version": "2026-12-04-public-demo-v1",
+        "locator": "DEMO-CARE",
+        "accessed_on": "2026-12-04",
+        "published_on": "2026-12-04",
+        "evidence_type": "synthetic_workflow_example",
+        "conflicts_of_interest": "Project-authored demonstration, not external clinical evidence.",
+        "permission_status": "original_public_demo_content",
+        "permission_record": "LICENSE and docs/publication-scope.md",
+        "snapshot_file": "original-demo-source.txt",
+        "snapshot_sha256": "96516c41fbff2e7d7acc5547285bf3aed0e235edac9a3f3dd8a260028304de6f",
+        "supported_claim": "合成演示：你选择了基础护理目标，这里演示如何按目标组织行动提示。可先记录想了解的部位；本包没有实际护理处方，也不承诺外观改善。"
+      },
+      "review": {
+        "status": "approved",
+        "reviewer_id": "AI-technical-editorial-demo-only",
+        "review_record": "docs/demo-knowledge.md",
+        "reviewed_on": "2026-12-04",
+        "review_due": "2027-03-04",
+        "purpose": "nonclinical_personalization",
+        "review_level": "ai_editorial",
+        "content_sha256": "88105d5d929e494f1e31ccc07c2c1dc5d9bab4f20a3621fb3f68b0cba26a583e"
+      }
+    },
+    {
+      "knowledge_id": "DEMO-CONSULT",
+      "revision": "1",
+      "target": [
+        "NASOLABIAL_FOLD",
+        "nasolabial_fold_segment",
+        "crease",
+        "visible"
+      ],
+      "purpose": "nonclinical_personalization",
+      "knowledge_type": "consultation_preparation",
+      "claim_scope": "general_only",
+      "text": "合成演示：可把本条候选的图号、局限和想了解的问题记下来，作为阅读报告的提纲。这不是医疗项目推荐。",
+      "population": [
+        "adult"
+      ],
+      "jurisdiction": [
+        "CN"
+      ],
+      "required_conditions": [
+        "view:front",
+        "answer:goal:reported_positive:consultation_preparation"
+      ],
+      "exclusions": [
+        "none_declared"
+      ],
+      "limitations": [
+        "Original synthetic workflow text; not medical advice or an approved private knowledge release."
+      ],
+      "source": {
+        "source_id": "ORIGINAL-DEMO",
+        "title": "Original synthetic workflow examples",
+        "url": "project://docs/demo-knowledge.md",
+        "version": "2026-12-04-public-demo-v1",
+        "locator": "DEMO-CONSULT",
+        "accessed_on": "2026-12-04",
+        "published_on": "2026-12-04",
+        "evidence_type": "synthetic_workflow_example",
+        "conflicts_of_interest": "Project-authored demonstration, not external clinical evidence.",
+        "permission_status": "original_public_demo_content",
+        "permission_record": "LICENSE and docs/publication-scope.md",
+        "snapshot_file": "original-demo-source.txt",
+        "snapshot_sha256": "96516c41fbff2e7d7acc5547285bf3aed0e235edac9a3f3dd8a260028304de6f",
+        "supported_claim": "合成演示：可把本条候选的图号、局限和想了解的问题记下来，作为阅读报告的提纲。这不是医疗项目推荐。"
+      },
+      "review": {
+        "status": "approved",
+        "reviewer_id": "AI-technical-editorial-demo-only",
+        "review_record": "docs/demo-knowledge.md",
+        "reviewed_on": "2026-12-04",
+        "review_due": "2027-03-04",
+        "purpose": "nonclinical_personalization",
+        "review_level": "ai_editorial",
+        "content_sha256": "bfcd4e1e0cfdef445d844594a2724b66dc004a91ef1527b8080f5c1e6fffd6e0"
+      }
+    }
+  ]
+}

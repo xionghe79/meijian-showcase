@@ -1,0 +1,34 @@
+import { test, expect } from '@playwright/test';
+
+test('no-key synthetic demo uses real report APIs and clears its session', async ({page})=>{
+  const requests:string[]=[];
+  page.on('request',r=>{if(r.url().includes('/api/')) requests.push(r.method()+' '+r.url());});
+  await page.goto('/?demo=1');
+  await expect(page.getByText('全部为合成演示，不分析真人照片，不调用外部模型。',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'载入完整合成演示',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'整体小结',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:/鼻根\/鼻梁\/鼻背/}).click();
+  await page.getByRole('button',{name:'查看解释',exact:true}).click();
+  await expect(page.getByText(/这里的凸形是演示词表中的轮廓描述/)).toBeVisible();
+  const qa=page.getByRole('region',{name:'问这份报告'});
+  await qa.getByRole('textbox',{name:'报告问题'}).fill('鼻梁凸形的依据是哪张');
+  await qa.getByRole('button',{name:'提问',exact:true}).click();
+  await expect(qa.getByRole('button',{name:'查看证据 P02',exact:true})).toBeVisible();
+  await qa.getByRole('button',{name:'查看证据 P02',exact:true}).click();
+  await expect(page.getByRole('img',{name:'本次观察的获准证据图'})).toBeVisible();
+  await page.getByText('补充背景（可跳过）',{exact:true}).click();
+  await page.getByRole('checkbox',{name:'同意处理本次背景信息',exact:true}).check();
+  await page.getByRole('combobox',{name:'关注目标',exact:true}).selectOption('basic_care');
+  await page.getByRole('combobox',{name:'说明偏好',exact:true}).selectOption('simple_routine');
+  await page.getByRole('combobox',{name:'相关症状或项目后变化',exact:true}).selectOption('none');
+  await page.getByRole('button',{name:'保存背景并更新报告',exact:true}).click();
+  await expect(page.getByText(/合成演示：你选择了基础护理目标/)).toBeVisible();
+  await page.getByText('补充背景（可跳过）',{exact:true}).click();
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:'public/assets/demo-report.png',fullPage:false});
+  expect(requests.some(r=>r.includes('/execute'))).toBe(false);
+  expect(requests.some(r=>r.includes('/prepare'))).toBe(false);
+  await page.getByRole('button',{name:'清空演示',exact:true}).click();
+  await expect(qa).toHaveCount(0);
+  expect(requests.some(r=>r.startsWith('DELETE '))).toBe(true);
+});

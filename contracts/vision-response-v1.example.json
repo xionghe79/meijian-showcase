@@ -1,0 +1,146 @@
+{
+  "schema_version": "meijian.vision.v1",
+  "request_id": "synthetic-001",
+  "origin": "synthetic_fixture",
+  "remote_api_called": false,
+  "status": "needs_input",
+  "photos": [
+    {
+      "photo_id": "P01",
+      "technical_quality": "limited",
+      "quality_reasons": [
+        "low_resolution"
+      ],
+      "face_count": null,
+      "face_assessability": "unknown",
+      "declared_view": "unknown",
+      "observed_view": "unknown",
+      "declared_mirror": "unknown",
+      "orientation_status": "unknown",
+      "region_checks": {
+        "B04": {
+          "visibility": "unknown",
+          "visible_subregions": [],
+          "supported_features": [],
+          "reason_codes": [
+            "face_unknown"
+          ]
+        },
+        "B07": {
+          "visibility": "unknown",
+          "visible_subregions": [],
+          "supported_features": [],
+          "reason_codes": [
+            "face_unknown"
+          ]
+        },
+        "B08": {
+          "visibility": "unknown",
+          "visible_subregions": [],
+          "supported_features": [],
+          "reason_codes": [
+            "face_unknown"
+          ]
+        },
+        "C08": {
+          "visibility": "unknown",
+          "visible_subregions": [],
+          "supported_features": [],
+          "reason_codes": [
+            "face_unknown"
+          ]
+        }
+      },
+      "reason_codes": [
+        "face_unknown"
+      ],
+      "retake_requirements": [
+        {
+          "region_code": "B04",
+          "subregion": null,
+          "required_view": "front",
+          "action_code": "increase_detail"
+        }
+      ]
+    }
+  ],
+  "regions": {
+    "B04": {
+      "assessment": "unassessable",
+      "conclusion": "undetermined",
+      "observation_ids": [],
+      "evidence_photo_ids": [],
+      "limitations": [
+        "face_unknown"
+      ],
+      "retake_requirements": [
+        {
+          "region_code": "B04",
+          "subregion": null,
+          "required_view": "front",
+          "action_code": "increase_detail"
+        }
+      ]
+    },
+    "B07": {
+      "assessment": "unassessable",
+      "conclusion": "undetermined",
+      "observation_ids": [],
+      "evidence_photo_ids": [],
+      "limitations": [
+        "face_unknown"
+      ],
+      "retake_requirements": [
+        {
+          "region_code": "B07",
+          "subregion": null,
+          "required_view": "front",
+          "action_code": "increase_detail"
+        }
+      ]
+    },
+    "B08": {
+      "assessment": "unassessable",
+      "conclusion": "undetermined",
+      "observation_ids": [],
+      "evidence_photo_ids": [],
+      "limitations": [
+        "face_unknown"
+      ],
+      "retake_requirements": [
+        {
+          "region_code": "B08",
+          "subregion": null,
+          "required_view": "front",
+          "action_code": "increase_detail"
+        }
+      ]
+    },
+    "C08": {
+      "assessment": "unassessable",
+      "conclusion": "undetermined",
+      "observation_ids": [],
+      "evidence_photo_ids": [],
+      "limitations": [
+        "face_unknown"
+      ],
+      "retake_requirements": [
+        {
+          "region_code": "C08",
+          "subregion": null,
+          "required_view": "front",
+          "action_code": "increase_detail"
+        }
+      ]
+    }
+  },
+  "observations": [],
+  "provenance": {
+    "requested_model": "deepseek-flash",
+    "resolved_model_revision": null,
+    "prompt_version": "planned.v1",
+    "preprocess_version": "planned.v1",
+    "validator_version": "planned.v1"
+  },
+  "error": null
+}

@@ -1,0 +1,49 @@
+{
+  "package_format": "meijian.local-knowledge.v2",
+  "release_version": "2026-12-04-public-demo-v1",
+  "status": "released_local",
+  "released_on": "2026-12-04",
+  "analysis_schema_version": "meijian.vision.v28",
+  "scope": "local_product_term_explanation",
+  "source_snapshots": [
+    {
+      "path": "src/meijian_v2/vision_contract.py",
+      "sha256": "55f6e9bec3d992a97174027b2e292ee999e2cb5753adb015529a92e850e21ef5"
+    },
+    {
+      "path": "src/meijian_v2/vision_validation.py",
+      "sha256": "41b0d2b937273fa4c9b975f8a6fe3b4546f107f99b775c06bbaea68e2b06fd8e"
+    },
+    {
+      "path": "src/meijian_v2/strict_report.py",
+      "sha256": "61b998d232c29fa8d7a1eae6f5003d37a7e27fed27666dc257f7583c4716b0a4"
+    },
+    {
+      "path": "src/meijian_v2/inner_c_region.py",
+      "sha256": "bf19035fe10cfe6d6cf4f6fb6ee8c02b91ae0f5fd4c4a57eec39637a558d35ff"
+    }
+  ],
+  "files": [
+    {
+      "path": "entries.jsonl",
+      "sha256": "37b81ee2a1493f74ad55835e1c8e9dfe16effa8df7fcd4d969aaad822a21b447"
+    },
+    {
+      "path": "explanations.jsonl",
+      "sha256": "4e4807b66be9f3196b694e258d25d56c9d5bef80b59c27726717e748f348105c"
+    },
+    {
+      "path": "sources.json",
+      "sha256": "d8df385347cbce9c5946423673ff38df6f73f39e83e53acbd361a1efd1ed411a"
+    },
+    {
+      "path": "mapping.json",
+      "sha256": "434e6acd572bb9a0f6a068b8dda155a2ccfd88fa5904671d2a9438de3e7c2fd1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f691aa27f996e2ce23113199e1fdf3a23ff7f44c0dc20912673d2f2330043082"
+    }
+  ],
+  "provenance": "Original synthetic portfolio material, not a medical release or independent clinical review."
+}

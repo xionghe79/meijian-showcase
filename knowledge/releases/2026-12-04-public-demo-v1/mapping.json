@@ -1,0 +1,89 @@
+{
+  "release_version": "2026-12-04-public-demo-v1",
+  "analysis_schema_version": "meijian.vision.v28",
+  "review_status": "approved_for_public_demo_terms",
+  "usage_scope": "local_product_term_explanation",
+  "match_fields": [
+    "region_code",
+    "subregion",
+    "feature",
+    "appearance"
+  ],
+  "mappings": [
+    {
+      "region_code": "B07",
+      "subregion": "nasal_bridge",
+      "feature": "contour",
+      "appearance": "convex",
+      "reference": null,
+      "mapping_id": "DEMO-MAP-1",
+      "review_status": "approved_for_public_demo_terms",
+      "eligibility": "eligible_subject_to_report_gates",
+      "allowed_evidence_views": [
+        "left_profile",
+        "right_profile"
+      ],
+      "knowledge_bindings": [
+        {
+          "knowledge_id": "DEMO-POSITION",
+          "role": "position"
+        },
+        {
+          "knowledge_id": "DEMO-TERM-convex",
+          "role": "term"
+        }
+      ],
+      "explanation_id": "DEMO-EXPLAIN-1"
+    },
+    {
+      "region_code": "B07",
+      "subregion": "nasal_bridge",
+      "feature": "contour",
+      "appearance": "concave",
+      "reference": null,
+      "mapping_id": "DEMO-MAP-2",
+      "review_status": "approved_for_public_demo_terms",
+      "eligibility": "eligible_subject_to_report_gates",
+      "allowed_evidence_views": [
+        "left_profile",
+        "right_profile"
+      ],
+      "knowledge_bindings": [
+        {
+          "knowledge_id": "DEMO-POSITION",
+          "role": "position"
+        },
+        {
+          "knowledge_id": "DEMO-TERM-concave",
+          "role": "term"
+        }
+      ],
+      "explanation_id": "DEMO-EXPLAIN-2"
+    },
+    {
+      "region_code": "B07",
+      "subregion": "nasal_bridge",
+      "feature": "contour",
+      "appearance": "flat",
+      "reference": null,
+      "mapping_id": "DEMO-MAP-3",
+      "review_status": "approved_for_public_demo_terms",
+      "eligibility": "eligible_subject_to_report_gates",
+      "allowed_evidence_views": [
+        "left_profile",
+        "right_profile"
+      ],
+      "knowledge_bindings": [
+        {
+          "knowledge_id": "DEMO-POSITION",
+          "role": "position"
+        },
+        {
+          "knowledge_id": "DEMO-TERM-flat",
+          "role": "term"
+        }
+      ],
+      "explanation_id": "DEMO-EXPLAIN-3"
+    }
+  ]
+}

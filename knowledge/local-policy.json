@@ -1,0 +1,11 @@
+{
+  "policy_version": "meijian.knowledge.activation.v1",
+  "usage_scope": "local_product_term_explanation",
+  "active_release": "2026-12-04-public-demo-v1",
+  "releases": {
+    "2026-12-04-public-demo-v1": {
+      "enabled": true,
+      "manifest_sha256": "ce803394ceca34afadd29ae39a4056a1c9c6efb95abf5e4844088c8d034755dd"
+    }
+  }
+}

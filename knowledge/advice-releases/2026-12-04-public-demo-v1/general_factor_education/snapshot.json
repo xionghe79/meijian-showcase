@@ -1,0 +1,61 @@
+{
+  "package_format": "meijian.advice-knowledge.v1",
+  "release_version": "2026-12-04-public-demo-v1",
+  "entries": [
+    {
+      "knowledge_id": "DEMO-FACTOR",
+      "revision": "1",
+      "target": [
+        "NASOLABIAL_FOLD",
+        "nasolabial_fold_segment",
+        "crease",
+        "visible"
+      ],
+      "purpose": "general_factor_education",
+      "knowledge_type": "general_factor",
+      "claim_scope": "general_only",
+      "text": "合成演示：本页候选来自固定样例。证据的图号和视角决定可引用的范围；这些内容不能说明真实面部特征的形成原因。",
+      "population": [
+        "adult"
+      ],
+      "jurisdiction": [
+        "CN"
+      ],
+      "required_conditions": [
+        "view:front"
+      ],
+      "exclusions": [
+        "none_declared"
+      ],
+      "limitations": [
+        "Original synthetic workflow text; not medical advice or an approved private knowledge release."
+      ],
+      "source": {
+        "source_id": "ORIGINAL-DEMO",
+        "title": "Original synthetic workflow examples",
+        "url": "project://docs/demo-knowledge.md",
+        "version": "2026-12-04-public-demo-v1",
+        "locator": "DEMO-FACTOR",
+        "accessed_on": "2026-12-04",
+        "published_on": "2026-12-04",
+        "evidence_type": "synthetic_workflow_example",
+        "conflicts_of_interest": "Project-authored demonstration, not external clinical evidence.",
+        "permission_status": "original_public_demo_content",
+        "permission_record": "LICENSE and docs/publication-scope.md",
+        "snapshot_file": "original-demo-source.txt",
+        "snapshot_sha256": "96516c41fbff2e7d7acc5547285bf3aed0e235edac9a3f3dd8a260028304de6f",
+        "supported_claim": "合成演示：本页候选来自固定样例。证据的图号和视角决定可引用的范围；这些内容不能说明真实面部特征的形成原因。"
+      },
+      "review": {
+        "status": "approved",
+        "reviewer_id": "AI-technical-editorial-demo-only",
+        "review_record": "docs/demo-knowledge.md",
+        "reviewed_on": "2026-12-04",
+        "review_due": "2027-03-04",
+        "purpose": "general_factor_education",
+        "review_level": "ai_editorial",
+        "content_sha256": "06f512e8076d3b337d688f972e27f02ebeb29e35f8f38b6720c95982f9359982"
+      }
+    }
+  ]
+}
